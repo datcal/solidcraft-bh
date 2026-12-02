@@ -14,6 +14,36 @@
 //! `SOLIDCRAFT_BH_PLUGINS` (development). The first folder with an id wins, and an id turned off
 //! in Preferences › Plugins is not started.
 
+/// Where the plug-in buttons may go: right-aligned between the document tabs' start (leaving them
+/// [`MIN_TABS`]) and the Update pill, or the right-hand controls when there is none.
+pub fn bar_span(tabs_start: f32, controls_left: f32, update_left: Option<f32>, top: f32, bottom: f32) -> egui::Rect {
+    let right = update_left.map_or(controls_left - 2.0, |left| left - 6.0);
+    let left = (tabs_start + MIN_TABS).min(right);
+    egui::Rect::from_min_max(egui::pos2(left, top), egui::pos2(right, bottom))
+}
+
+/// Room the document tabs keep when plug-in buttons share the bar.
+const MIN_TABS: f32 = 160.0;
+
+#[cfg(test)]
+mod span_tests {
+    use super::*;
+
+    #[test]
+    fn buttons_get_room_without_an_update_pill() {
+        let span = bar_span(100.0, 900.0, None, 0.0, 30.0);
+        assert!(span.width() > 400.0, "{span:?}");
+        let with_pill = bar_span(100.0, 900.0, Some(800.0), 0.0, 30.0);
+        assert_eq!(with_pill.right(), 794.0);
+    }
+
+    #[test]
+    fn a_narrow_bar_gives_an_empty_span_not_an_inverted_one() {
+        let span = bar_span(100.0, 200.0, None, 0.0, 30.0);
+        assert!(span.width() >= 0.0, "{span:?}");
+    }
+}
+
 #[cfg(target_arch = "wasm32")]
 use egui::Rect;
 

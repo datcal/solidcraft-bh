@@ -399,8 +399,10 @@ pub fn app_bar(app: &mut SolveApp, ui: &mut egui::Ui) {
             // Transient Update and Managed by controls follow the saved End items.
             let (update, _) = draw_bar_offers(app, ui, &out);
             // bh: process plug-in buttons, left of the Update pill (bh/BH.md).
-            let offer = out.offer;
-            let plugins_left = crate::bh_plugins::app_bar(app, ui, offer.with_max_x(update.map_or(offer.right(), |u| u.left() - 6.0)));
+            // bh: since upstream v0.50 `out.offer` is only the Update pill's own (often empty) slot, so the
+            // buttons get the room between the tabs and the right-hand controls instead.
+            let span = crate::bh_plugins::bar_span(out.tabs_start, out.controls_left, update.map(|u| u.left()), out.offer.top(), out.offer.bottom());
+            let plugins_left = crate::bh_plugins::app_bar(app, ui, span);
             let tabs_end = out.tabs_end.min(plugins_left.map_or(f32::INFINITY, |x| x - 8.0));
             // Narrow title bars can fit only part of the tab strip. Its hit regions must not
             // extend into the persistent report and window controls.
